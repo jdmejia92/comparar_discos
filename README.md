@@ -6,7 +6,7 @@
 ![Arquitectura](https://img.shields.io/badge/arquitectura-MVC-blueviolet)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-yellow)
 
-Herramienta de escritorio y de terminal para **comparar dos carpetas, discos o volúmenes** (un disco externo con su copia de seguridad, un pendrive con una carpeta de Descargas...) y saber exactamente qué archivos son iguales, cuáles cambiaron, cuáles faltan en cada lado y cuáles se movieron o renombraron.
+Herramienta de escritorio y de terminal para **comparar dos carpetas, discos o volúmenes** (un disco externo con su copia de seguridad, un pendrive con una carpeta de Descargas...) y saber exactamente qué archivos son iguales, cuáles cambiaron, cuáles faltan en cada lado y cuáles están en otra carpeta.
 
 ![Ventana principal del comparador](docs/captura.png)
 
@@ -18,7 +18,7 @@ Antes de borrar un disco, formatear un pendrive o dar por buena una copia de seg
 
 - **Interfaz gráfica** (Tkinter) y **modo terminal**, ambos sobre la misma lógica.
 - **Elección manual de lo que se compara**: desplegable con los volúmenes montados, botón *Examinar…* o ruta escrita a mano. En la terminal se pueden pasar como argumentos, elegir de una lista numerada o arrastrar la carpeta.
-- Clasifica cada archivo como **idéntico**, **distinto**, **solo en A**, **solo en B**, **movido/renombrado** o **error de lectura**.
+- Clasifica cada archivo como **idéntico**, **distinto**, **solo en A**, **solo en B**, **movido** (el mismo archivo, en otra carpeta) o **error de lectura**.
 - Comparación por **tamaño** y, opcionalmente, por **contenido** con hash BLAKE2b.
 - **Lee los dos discos a la vez**, cada uno en su propio hilo, para tardar menos sin dejar de leer ningún byte.
 - **Veredicto final**: solo dice *Respaldo completo* si lo ha demostrado; si no, explica por qué no.
@@ -128,7 +128,7 @@ Ejemplo de salida:
 | `distinto` | Misma ruta, pero cambió el tamaño o el contenido. |
 | `solo_en_a` | Solo existe en la carpeta A. |
 | `solo_en_b` | Solo existe en la carpeta B. |
-| `movido` | Mismo nombre, tamaño y (si se activa) contenido, pero en otra ruta: se movió o se renombró la carpeta. |
+| `movido` | Mismo nombre, tamaño y (si se activa) contenido, pero en otra ruta: se movió el archivo o se renombró su carpeta. |
 | `error` | No se pudo leer entero (permisos, enlace roto, lectura incompleta...). |
 | `omitido` | No se compara: archivo o carpeta de sistema, carpeta vacía o enlace a una carpeta. El detalle indica el lado y el motivo. |
 
@@ -160,7 +160,7 @@ movido,viejo/foto.jpg,nuevo/foto.jpg
 
 1. **Escaneo**: recorre ambas carpetas y anota la ruta relativa y el tamaño de cada archivo, saltando los archivos y carpetas del sistema. Si un nombre solo se diferencia en cómo está codificada una tilde (`ú` como un carácter o como `u` + tilde, algo habitual al copiar entre discos con formatos distintos), se trata como el mismo.
 2. **Comparación**: los archivos con la misma ruta relativa se comparan primero por tamaño; si coincide y está activado, se calcula su hash BLAKE2b por bloques de 1 MiB. Si A y B están en volúmenes distintos, se leen a la vez; si están en el mismo, por turnos.
-3. **Movidos/renombrados**: entre los archivos que solo están en un lado, los que coinciden en nombre y tamaño son candidatos. Con la comparación por contenido activada, solo se marcan como movidos si también coincide su hash; si no, siguen como "solo en A" y "solo en B".
+3. **Movidos**: entre los archivos que solo están en un lado, los que coinciden en nombre y tamaño son candidatos. Con la comparación por contenido activada, solo se marcan como movidos si también coincide su hash; si no, siguen como "solo en A" y "solo en B".
 4. **Revisión final**: se vuelven a listar A y B para detectar cambios ocurridos durante la comparación, y se comprueba que cada archivo haya acabado en alguna categoría.
 
 ## Arquitectura (MVC)
@@ -225,6 +225,22 @@ Cubren la clasificación de cada caso, la verificación de los movidos, la compa
 - Si A y B son dos **particiones del mismo disco mecánico**, se leerán a la vez y puede ser más lento; el resultado es igual de fiable.
 - La tabla de la ventana muestra hasta **5.000 filas** por filtro; el CSV siempre contiene todas.
 - Con la comparación por contenido activada, el tiempo depende de cuántos datos haya que leer: en discos grandes puede tardar.
+
+## Cómo contribuir
+
+Las ideas, los avisos de errores y los cambios son bienvenidos. Lo que más ayuda ahora:
+
+- **Probarlo en Windows y Linux** y contar qué funciona y qué no.
+- **Detectar los archivos a los que se les cambió el nombre**, que hoy aparecen como "solo en A" y "solo en B".
+
+Para avisar de un error o proponer una idea, abre un [issue](https://github.com/jdmejia92/comparar_discos/issues) e indica tu sistema operativo, qué hiciste y qué mensaje salió. Antes de adjuntar capturas o informes, revisa que no muestren nombres de archivos privados.
+
+Para proponer un cambio en el código:
+
+1. Haz un *fork* del repositorio y crea una rama.
+2. Haz el cambio y, si afecta a la comparación, añade una prueba. La regla principal es que un respaldo dudoso **nunca** aparezca como completo.
+3. Comprueba que pasan todas las pruebas: `python -m unittest discover tests`.
+4. Abre un *pull request* que explique qué cambia y por qué.
 
 ## Autor
 
