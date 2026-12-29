@@ -1,0 +1,26 @@
+# Entorno virtual
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# App generada
+build/
+dist/
+
+# macOS / Windows
+.DS_Store
+._*
+Thumbs.db
+
+# Informes generados
+comparacion_archivos*.csv
+
+# Guía personal de estudio
+GUIA_DE_LECTURA.md
+
+# Script original: contiene rutas personales
+legacy/

@@ -1,0 +1,26 @@
+[project]
+name = "comparar-discos"
+version = "1.0.0"
+description = "Compara dos carpetas, discos o volúmenes (interfaz Tkinter + modo terminal)"
+authors = [{ name = "Juan Daniel Mejia Hoyos" }]
+license = "MIT"
+license-files = ["LICENSE"]
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/jdmejia92/comparar_discos"
+
+[project.gui-scripts]
+comparar-discos = "comparador.__main__:main"
+
+[project.scripts]
+comparar-discos-cli = "comparador.__main__:main_cli"
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["comparador*"]
