@@ -196,7 +196,7 @@ comparar_discos/
 - **Ventana fluida**: la comparación corre en un hilo secundario que nunca toca Tkinter; envía su progreso a una cola que la ventana lee cada 100 ms.
 - **Cancelación real**: se comprueba entre archivos y entre bloques de lectura, así que responde incluso con archivos de varios GB.
 - **Un hilo y una cola por disco**: el límite es la velocidad de los discos, no Python. Cada disco lee sus archivos en orden y sin esperar al otro. `hashlib` y la lectura liberan el GIL, así que los hilos trabajan realmente en paralelo.
-- **BLAKE2b en lugar de MD5**: MD5 está roto criptográficamente; BLAKE2b es seguro y igual de rápido.
+- **BLAKE2b en lugar de MD5**: MD5 está roto criptográficamente; BLAKE2b es seguro e igual de rápido.
 - **CSV seguro**: las celdas que empiezan por `=`, `+`, `-` o `@` se neutralizan con `'` para evitar la [inyección de fórmulas](https://owasp.org/www-community/attacks/CSV_Injection) al abrir el informe en Excel o Numbers.
 - **Python moderno**: `type` aliases, `match`, `dataclass(slots=True)`, `Path.walk()` y anotaciones diferidas de Python 3.14.
 
